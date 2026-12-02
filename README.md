@@ -101,7 +101,7 @@ Type checking is not part of CI. `types/index.d.ts` extends the engine's own typ
 | --- | --- |
 | `hooks/register.tsx` | the hooks: tool calls, subagents, turns, compaction and the backdrop |
 | `hooks/office/world.ts` | where each worker wants to be, and the walk there |
-| `hooks/office/world.test.ts` | tests for `world.ts` |
+| `test/world.test.ts` | tests for `world.ts` |
 | `hooks/office/layout.ts` | the floor plan: walkways, desks, stations and seats |
 | `hooks/office/art.ts` | the pixel art: furniture, bodies and the office's colours |
 | `hooks/office/casts.ts` | how people look: a head per model family and eight color sets each |
