@@ -1,8 +1,8 @@
-// Tests for the pure logic in world.ts. Run: deno test --unstable-sloppy-imports
+// Tests for the pure logic in world.ts. Run: deno test --no-check --unstable-sloppy-imports
 
 import assert from 'node:assert/strict'
 
-import type { OfficeIntent, OfficeScene, OfficeWorker } from '../../types'
+import type { OfficeIntent, OfficeScene, OfficeWorker } from '../types'
 import {
   MAIN,
   REST_MS,
@@ -23,8 +23,8 @@ import {
   toolStarted,
   turnEnded,
   turnStarted,
-} from './world'
-import { STATIONS } from './layout'
+} from '../hooks/office/world'
+import { STATIONS } from '../hooks/office/layout'
 
 const MEMORY = '/Users/me/.claude/projects/-Users-me-app/memory/notes.md'
 
