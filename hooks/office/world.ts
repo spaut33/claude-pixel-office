@@ -525,7 +525,10 @@ export const advance = (scene: OfficeScene, intent: OfficeIntent, now: number): 
 
     if (current === undefined) {
       if (worker === undefined || act === 'leave') {
-        departed.push(id)
+        // Reached the door above already: reported once.
+        if (!departed.includes(id)) {
+          departed.push(id)
+        }
         continue
       }
       const spot = pickSpot({ kind: worker.kind, route: [] }, act, others)

@@ -277,8 +277,7 @@ Deno.test('advance: a subagent walks in, rests, goes home, and is reported as de
   assert.equal(leaving.scene.walkers.find(one => one.id === 'a1')?.act, 'leave')
 
   const gone = advance(leaving.scene, intent, 1000 + REST_MS + 60_000)
-  // The id may be reported twice (arrival at the door, then the intent still lists it): dropWorkers is idempotent.
-  assert.deepEqual([...new Set(gone.departed)], ['a1'])
+  assert.deepEqual(gone.departed, ['a1'])
   assert.equal(gone.scene.walkers.some(one => one.id === 'a1'), false)
 })
 
