@@ -159,10 +159,23 @@ const tick = ($: EngineInterface): void => {
   })
 }
 
-export const register: Register = on => {
+type Glass = { blur: number; opacity: number }
+
+// Light: the office stays visible behind the chat, the text still reads.
+const LIGHT_GLASS: Glass = { blur: 2, opacity: 0.45 }
+
+/** The glass over the office for each `chatContrast` option. */
+const GLASS: Readonly<Record<string, Glass>> = {
+  light: LIGHT_GLASS,
+  medium: { blur: 8, opacity: 0.65 },
+  high: { blur: 16, opacity: 0.85 },
+}
+
+export const register: Register = (on, options) => {
+  const glass = GLASS[String(options.chatContrast)] ?? LIGHT_GLASS
+
   on('session.start', async ($, e, next) => {
-    // Light glass: the office stays visible behind the chat, the text still reads.
-    await $.theme.set({ backdrop: { scene: SCENE, glass: { blur: 2, opacity: 0.45 } } })
+    await $.theme.set({ backdrop: { scene: SCENE, glass } })
     note($, (intent, now) => ensureMain(intent, now))
     noteModel($)
     $.clock.every(1000, () => tick($))

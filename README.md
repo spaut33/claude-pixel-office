@@ -59,6 +59,16 @@ claude plugin update pixel-office@claude-pixel-office
 
 The new version shows up from the next session on. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
+## Settings
+
+**Chat contrast** (`chatContrast`) sets how much the glass over the office hides it behind the chat: `light` (the default) keeps the office clear, `medium` blurs it more, `high` makes the chat read almost as on a plain backdrop. Change it in `/config`, or in `~/.claude/settings.json`:
+
+```json
+{ "pluginConfigs": { "pixel-office@claude-pixel-office": { "options": { "chatContrast": "high" } } } }
+```
+
+The plugin reloads with the new glass at once.
+
 ## Turn it off
 
 A session has one theme at a time, and the office sets it at each session start, so it takes the place of any backdrop you picked. The app gives a plugin no way to read the theme that was there before, so the office cannot put it back. When the plugin is off, its backdrop goes with it and the app's own look (or another theme plugin's) comes back:

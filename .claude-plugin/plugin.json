@@ -7,5 +7,15 @@
   "repository": "https://github.com/spaut33/claude-pixel-office",
   "license": "MIT",
   "keywords": ["theme", "backdrop", "pixel-art", "office"],
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "chatContrast": {
+      "type": "string",
+      "title": "Chat contrast",
+      "description": "How much the glass over the office hides it behind the chat. \"light\" (default): the office stays clear. \"medium\": more blur and a denser veil. \"high\": the chat reads like on a plain backdrop, the office shows only faintly.",
+      "required": false,
+      "default": "light",
+      "options": ["light", "medium", "high"]
+    }
+  }
 }
