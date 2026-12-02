@@ -16,6 +16,7 @@ import {
   emptyIntent,
   emptyScene,
   ensureMain,
+  isBusy,
   isMemorySave,
   memorySaved,
   setModel,
@@ -121,7 +122,13 @@ const noteModel = ($: EngineInterface): void => {
 
 let isTicking = false
 
-/** Once a second: the context window's fill, then a step. */
+// The fill only changes while someone works: when no one does, it is read
+// every ten seconds rather than every tick.
+const QUIET_FILL_EVERY_MS = 10_000
+let fillReadAt = 0
+let wasBusy = false
+
+/** Once a second: the context window's fill while anyone works, then a step. */
 const tick = ($: EngineInterface): void => {
   if (isTicking) {
     return
@@ -129,13 +136,22 @@ const tick = ($: EngineInterface): void => {
   isTicking = true
   void serial($, async () => {
     try {
-      const { context } = await $.session.usage()
-      const percent = await fillOf($, context)
+      const now = await $.clock.now()
       const intent = await read($, intentAtom)
 
-      if (setPercent(intent, percent) !== intent) {
-        await update($, intentAtom, current => setPercent(current, percent))
+      const busy = isBusy(intent)
+
+      // One more read right after the work stops: the last answer adds to the fill.
+      if (busy || wasBusy || now - fillReadAt >= QUIET_FILL_EVERY_MS) {
+        fillReadAt = now
+        const { context } = await $.session.usage()
+        const percent = await fillOf($, context)
+
+        if (setPercent(intent, percent) !== intent) {
+          await update($, intentAtom, current => setPercent(current, percent))
+        }
       }
+      wasBusy = busy
       await step($)
     } finally {
       isTicking = false

@@ -138,6 +138,14 @@ export const setPercent = (intent: OfficeIntent, percent: number | undefined): O
   return value === undefined ? without(intent, 'percent') : { ...intent, percent: value }
 }
 
+/**
+ * Whether anyone is at work: a turn or a tool runs, or a compaction. Only then
+ * does the context fill change.
+ */
+export const isBusy = (intent: OfficeIntent): boolean =>
+  intent.isCompacting === true ||
+  Object.values(intent.workers).some(worker => worker.isTurnActive || Object.keys(worker.running).length > 0)
+
 export const dropWorkers = (intent: OfficeIntent, ids: readonly string[]): OfficeIntent => {
   const gone = ids.filter(id => id !== MAIN && intent.workers[id] !== undefined)
 

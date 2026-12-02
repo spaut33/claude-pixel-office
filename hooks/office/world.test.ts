@@ -14,6 +14,7 @@ import {
   emptyIntent,
   emptyScene,
   ensureMain,
+  isBusy,
   isMemorySave,
   memorySaved,
   setPercent,
@@ -291,4 +292,13 @@ Deno.test('advance: a compaction sends the janitor round once', () => {
 
   const again = advance(scene, intent, 200)
   assert.equal(again.scene.walkers.filter(one => one.kind === 'janitor').length, 1)
+})
+
+Deno.test('isBusy: a turn, a tool or a compaction keeps the office busy', () => {
+  const idle = ensureMain(emptyIntent(), 0)
+  assert.equal(isBusy(idle), false)
+  assert.equal(isBusy(turnStarted(idle, MAIN, 1)), true)
+  assert.equal(isBusy(toolStarted(idle, MAIN, 'c1', 'read', 1)), true)
+  assert.equal(isBusy({ ...idle, isCompacting: true }), true)
+  assert.equal(isBusy(turnEnded(turnStarted(idle, MAIN, 1), MAIN, 2)), false)
 })
