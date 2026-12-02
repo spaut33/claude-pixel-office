@@ -2,6 +2,16 @@
 
 Each version is a git tag (`vX.Y.Z`) and a GitHub release. Pin the one you have reviewed.
 
+## 0.3.4 — 2026-12-02
+
+- New setting `chatContrast` (`low`, `medium`, `high`; `low` is the old look): more blur and a denser veil over the office for a clearer chat.
+- With `prefers-reduced-motion` the looping animations stop (legs, lights, cursor, clouds, steam, paper). Walks to the stations stay.
+- The context fill is read every ten seconds while no one works, not every second.
+- A worker who went home is reported once, not twice.
+- The demo is a 0.4 MB WebP instead of a 1.7 MB GIF.
+- README: how to update, how to turn the office off (the app cannot restore the backdrop you had before), how type checking works, what the mod stores.
+- Tests moved to `test/`; `claude plugin validate` now passes without warnings.
+
 ## 0.3.3 — 2026-11-23
 
 - App tools no longer walk to the globe because of "page", "tab" or "url" in their name: browsers go to the globe, then writing words (create, update, save, publish, send, write, edit, delete) win over reading, searching and web words. `notion-create-pages` types at the desk.
