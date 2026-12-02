@@ -50,7 +50,7 @@ export const nightCss = (force: boolean): string => {
 }
 
 /** Keyframes every draw shares. Timing is slow on purpose: nothing flashes. */
-export const MOTION = [
+const LOOPS = [
   '@keyframes wa{0%{opacity:1}50%{opacity:0}}@keyframes wb{0%{opacity:0}50%{opacity:1}}',
   '.fa{animation:wa .44s steps(1,end) infinite}.fb{animation:wb .44s steps(1,end) infinite}',
   '@keyframes bob{0%{transform:translate(0,0)}50%{transform:translate(0,1px)}}',
@@ -75,6 +75,20 @@ export const MOTION = [
   '.rum{animation:rum 1.6s steps(1,end) infinite}',
   '@keyframes pk{0%{transform:translate(0,0)}50%{transform:translate(0,-2px)}}.pk{animation:pk 2.2s steps(1,end) infinite}',
 ].join('')
+
+/**
+ * For people who ask their system for less motion: every looping animation
+ * stops (found by `infinite`, so a new loop is covered at once), the second
+ * walking frame goes, and steam and paper, which only exist to move, are
+ * hidden. Walks stay: they are what Claude is doing, not decoration.
+ */
+const reducedMotion = (css: string): string => {
+  const looping = [...css.matchAll(/(\.[\w-]+(?: \.[\w-]+)?)\{animation:[^}]*infinite\}/g)].map(match => match[1])
+
+  return `@media (prefers-reduced-motion: reduce){${looping.join(',')}{animation:none}.fb,.stm,.fly{display:none}}`
+}
+
+export const MOTION = LOOPS + reducedMotion(LOOPS)
 
 // ---------------------------------------------------------------- sprites
 

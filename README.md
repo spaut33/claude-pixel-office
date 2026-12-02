@@ -69,6 +69,8 @@ The new version shows up from the next session on. Release notes are in [CHANGEL
 
 The plugin reloads with the new glass at once.
 
+**Reduced motion** needs no setting: when the system asks for less motion (`prefers-reduced-motion`), the office stops every looping animation: no stepping legs, blinking lights, cursor or clouds, and no steam or paper. People still walk to the station that matches the tool, since that is what Claude is doing.
+
 ## Turn it off
 
 A session has one theme at a time, and the office sets it at each session start, so it takes the place of any backdrop you picked. The app gives a plugin no way to read the theme that was there before, so the office cannot put it back. When the plugin is off, its backdrop goes with it and the app's own look (or another theme plugin's) comes back:
