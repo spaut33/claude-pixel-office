@@ -48,6 +48,17 @@ Installed for your user, the office shows up behind the chat in the desktop app'
 
 Built and tested with Claude Code 2.1.330.
 
+## Update
+
+The install command does not refresh a marketplace you added before, so running it again installs the version you already had. Refresh the marketplace first, then update the plugin:
+
+```bash
+claude plugin marketplace update claude-pixel-office
+claude plugin update pixel-office@claude-pixel-office
+```
+
+The new version shows up from the next session on. Release notes are in [CHANGELOG.md](CHANGELOG.md).
+
 ## Privacy
 
 The mod makes no network requests and does not read or write files. It sees the names of the tools Claude calls, the file paths they touch and the shell command line (only to tell a search, a read or a memory save from other commands), the short description of each subagent's task, and how full the context is. It keeps the office in the session's state: that includes each subagent's task description, which is stored as that person's name and shown in the picture's description.
