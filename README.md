@@ -59,6 +59,16 @@ claude plugin update pixel-office@claude-pixel-office
 
 The new version shows up from the next session on. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
+## Turn it off
+
+A session has one theme at a time, and the office sets it at each session start, so it takes the place of any backdrop you picked. The app gives a plugin no way to read the theme that was there before, so the office cannot put it back. When the plugin is off, its backdrop goes with it and the app's own look (or another theme plugin's) comes back:
+
+```bash
+claude plugin disable pixel-office@claude-pixel-office
+```
+
+It applies from the next session on; `claude plugin enable pixel-office@claude-pixel-office` brings the office back.
+
 ## Privacy
 
 The mod makes no network requests and does not read or write files. It sees the names of the tools Claude calls, the file paths they touch and the shell command line (only to tell a search, a read or a memory save from other commands), the short description of each subagent's task, and how full the context is. It keeps the office in the session's state: that includes each subagent's task description, which is stored as that person's name and shown in the picture's description.
