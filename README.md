@@ -61,7 +61,7 @@ The new version shows up from the next session on. Release notes are in [CHANGEL
 
 ## Settings
 
-**Chat contrast** (`chatContrast`) sets how much the glass over the office hides it behind the chat: `light` (the default) keeps the office clear, `medium` blurs it more, `high` makes the chat read almost as on a plain backdrop. Change it in `/config`, or in `~/.claude/settings.json`:
+**Chat contrast** (`chatContrast`) sets how much the glass over the office hides it behind the chat: `low` (the default) keeps the office clear, `medium` blurs it more, `high` makes the chat read almost as on a plain backdrop. Change it in `/config`, or in `~/.claude/settings.json`:
 
 ```json
 { "pluginConfigs": { "pixel-office@claude-pixel-office": { "options": { "chatContrast": "high" } } } }
