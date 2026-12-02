@@ -12,10 +12,10 @@
     "chatContrast": {
       "type": "string",
       "title": "Chat contrast",
-      "description": "How much the glass over the office hides it behind the chat. \"light\" (default): the office stays clear. \"medium\": more blur and a denser veil. \"high\": the chat reads like on a plain backdrop, the office shows only faintly.",
+      "description": "How much the glass over the office hides it behind the chat. \"low\" (default): the office stays clear. \"medium\": more blur and a denser veil. \"high\": the chat reads like on a plain backdrop, the office shows only faintly.",
       "required": false,
-      "default": "light",
-      "options": ["light", "medium", "high"]
+      "default": "low",
+      "options": ["low", "medium", "high"]
     }
   }
 }
