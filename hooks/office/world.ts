@@ -124,6 +124,26 @@ export const compactStarted = (intent: OfficeIntent, now: number): OfficeIntent 
 
 export const compactEnded = (intent: OfficeIntent): OfficeIntent => without(without(intent, 'percent'), 'isCompacting')
 
+/** Rows of one compaction arrive together; later ones within this window are the same compaction. */
+const COMPACT_ROWS_MS = 30_000
+
+/**
+ * A compaction seen from its rows landing in the conversation: the fallback
+ * when a plugin above sends `session.compact` past this mod's hook. Ignored
+ * while the compact hook itself is handling one, and for the further rows of
+ * a compaction already noted.
+ */
+export const compactSeen = (intent: OfficeIntent, now: number): OfficeIntent => {
+  if (intent.isCompacting === true) {
+    return intent
+  }
+  if (intent.compactAt !== undefined && now - intent.compactAt < COMPACT_ROWS_MS) {
+    return intent
+  }
+
+  return { ...without(intent, 'percent'), compactAt: now, compactLevel: intent.percent ?? 0 }
+}
+
 /** The context window's fill, held still while a compaction runs. */
 export const setPercent = (intent: OfficeIntent, percent: number | undefined): OfficeIntent => {
   if (intent.isCompacting === true) {

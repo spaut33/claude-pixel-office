@@ -11,6 +11,7 @@ import {
   actForTool,
   advance,
   compactEnded,
+  compactSeen,
   compactStarted,
   dropWorkers,
   emptyIntent,
@@ -245,6 +246,17 @@ export const register: Register = (on, options) => {
     } finally {
       note($, intent => compactEnded(intent))
     }
+  }).catch(($, e, next) => next(e))
+
+  // A plugin in a higher tier (such as a security plugin) can send
+  // session.compact on past the hook above, so it never runs. The compaction's
+  // own rows still reach the conversation: send the janitor from those.
+  on('session.append', { door: 'compaction' }, ($, e, next) => {
+    if (e.agentId === undefined) {
+      note($, (intent, now) => compactSeen(intent, now))
+    }
+
+    return next(e)
   }).catch(($, e, next) => next(e))
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {

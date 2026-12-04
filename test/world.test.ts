@@ -8,6 +8,8 @@ import {
   REST_MS,
   actForTool,
   advance,
+  compactSeen,
+  compactStarted,
   desiredAct,
   destOf,
   dropWorkers,
@@ -300,4 +302,28 @@ Deno.test('isBusy: a turn, a tool or a compaction keeps the office busy', () => 
   assert.equal(isBusy(toolStarted(idle, MAIN, 'c1', 'read', 1)), true)
   assert.equal(isBusy({ ...idle, isCompacting: true }), true)
   assert.equal(isBusy(turnEnded(turnStarted(idle, MAIN, 1), MAIN, 2)), false)
+})
+
+Deno.test('compactSeen: a compaction seen from its rows sends the janitor, once', () => {
+  const base = { ...ensureMain(emptyIntent(), 0), percent: 72 }
+  const seen = compactSeen(base, 1_000)
+
+  assert.equal(seen.compactAt, 1_000)
+  assert.equal(seen.compactLevel, 72)
+  assert.equal(seen.percent, undefined)
+  assert.equal(seen.isCompacting, undefined)
+  // The compaction's further rows are the same compaction.
+  assert.equal(compactSeen(seen, 5_000), seen)
+  // A later compaction is a new one.
+  assert.equal(compactSeen({ ...seen, percent: 64 }, 60_000).compactAt, 60_000)
+
+  const { scene } = advance(emptyScene(), seen, 1_000)
+  assert.equal(scene.walkers.filter(walker => walker.kind === 'janitor').length, 1)
+  assert.equal(scene.janitor?.level, 72)
+})
+
+Deno.test('compactSeen: leaves a compaction the compact hook is handling alone', () => {
+  const compacting = compactStarted({ ...ensureMain(emptyIntent(), 0), percent: 80 }, 1_000)
+
+  assert.equal(compactSeen(compacting, 2_000), compacting)
 })
