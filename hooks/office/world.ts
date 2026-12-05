@@ -124,20 +124,30 @@ export const compactStarted = (intent: OfficeIntent, now: number): OfficeIntent 
 
 export const compactEnded = (intent: OfficeIntent): OfficeIntent => without(without(intent, 'percent'), 'isCompacting')
 
-/** Rows of one compaction arrive together; later ones within this window are the same compaction. */
-const COMPACT_ROWS_MS = 30_000
+/** One compaction is noted once: a second sign of it within this window is the same one. */
+const COMPACT_ONCE_MS = 10 * 60_000
+
+/** Below this the context is too small to tell a compaction from ordinary churn. */
+const COMPACT_MIN_TOKENS = 20_000
 
 /**
- * A compaction seen from its rows landing in the conversation: the fallback
- * when a plugin above sends `session.compact` past this mod's hook. Ignored
- * while the compact hook itself is handling one, and for the further rows of
- * a compaction already noted.
+ * Whether the context emptied between two readings: it held a lot and now
+ * holds half or less. A compaction does this, and unlike `session.compact` no
+ * plugin can send it past the mod.
+ */
+export const contextEmptied = (before: number | undefined, after: number | undefined): boolean =>
+  before !== undefined && after !== undefined && before >= COMPACT_MIN_TOKENS && after <= before / 2
+
+/**
+ * A compaction seen from the context emptying: the fallback when a plugin
+ * above sends `session.compact` past this mod's hook. Ignored while the compact
+ * hook itself is handling one, and when that hook already noted this one.
  */
 export const compactSeen = (intent: OfficeIntent, now: number): OfficeIntent => {
   if (intent.isCompacting === true) {
     return intent
   }
-  if (intent.compactAt !== undefined && now - intent.compactAt < COMPACT_ROWS_MS) {
+  if (intent.compactAt !== undefined && now - intent.compactAt < COMPACT_ONCE_MS) {
     return intent
   }
 

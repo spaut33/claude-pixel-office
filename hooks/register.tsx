@@ -13,6 +13,7 @@ import {
   compactEnded,
   compactSeen,
   compactStarted,
+  contextEmptied,
   dropWorkers,
   emptyIntent,
   emptyScene,
@@ -121,6 +122,11 @@ const noteModel = ($: EngineInterface): void => {
   })
 }
 
+// Tokens in the context at the last reading that had a count. A plugin in a
+// higher tier (such as a security plugin) can send session.compact past this
+// mod's hook, so the tick also watches for the context emptying.
+let lastTokens: number | undefined
+
 let isTicking = false
 
 // The fill only changes while someone works: when no one does, it is read
@@ -146,6 +152,13 @@ const tick = ($: EngineInterface): void => {
       if (busy || wasBusy || now - fillReadAt >= QUIET_FILL_EVERY_MS) {
         fillReadAt = now
         const { context } = await $.session.usage()
+
+        if (contextEmptied(lastTokens, context.tokens)) {
+          await update($, intentAtom, current => compactSeen(current, now))
+        }
+        if (context.tokens !== undefined) {
+          lastTokens = context.tokens
+        }
         const percent = await fillOf($, context)
 
         if (setPercent(intent, percent) !== intent) {
@@ -244,19 +257,10 @@ export const register: Register = (on, options) => {
     try {
       return await next(e)
     } finally {
+      // This compaction is noted: the drop that follows is not a second one.
+      lastTokens = undefined
       note($, intent => compactEnded(intent))
     }
-  }).catch(($, e, next) => next(e))
-
-  // A plugin in a higher tier (such as a security plugin) can send
-  // session.compact on past the hook above, so it never runs. The compaction's
-  // own rows still reach the conversation: send the janitor from those.
-  on('session.append', { door: 'compaction' }, ($, e, next) => {
-    if (e.agentId === undefined) {
-      note($, (intent, now) => compactSeen(intent, now))
-    }
-
-    return next(e)
   }).catch(($, e, next) => next(e))
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
