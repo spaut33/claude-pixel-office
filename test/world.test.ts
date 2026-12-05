@@ -8,6 +8,9 @@ import {
   REST_MS,
   actForTool,
   advance,
+  compactSeen,
+  compactStarted,
+  contextEmptied,
   desiredAct,
   destOf,
   dropWorkers,
@@ -300,4 +303,39 @@ Deno.test('isBusy: a turn, a tool or a compaction keeps the office busy', () => 
   assert.equal(isBusy(toolStarted(idle, MAIN, 'c1', 'read', 1)), true)
   assert.equal(isBusy({ ...idle, isCompacting: true }), true)
   assert.equal(isBusy(turnEnded(turnStarted(idle, MAIN, 1), MAIN, 2)), false)
+})
+
+Deno.test('contextEmptied: a large context halving is a compaction, small churn is not', () => {
+  assert.equal(contextEmptied(150_000, 30_000), true)
+  assert.equal(contextEmptied(150_000, 75_000), true)
+  assert.equal(contextEmptied(150_000, 90_000), false)
+  // Too small to tell from ordinary churn.
+  assert.equal(contextEmptied(12_000, 2_000), false)
+  // No baseline yet, or no count to compare.
+  assert.equal(contextEmptied(undefined, 2_000), false)
+  assert.equal(contextEmptied(150_000, undefined), false)
+})
+
+Deno.test('compactSeen: a compaction seen from the context emptying sends the janitor, once', () => {
+  const base = { ...ensureMain(emptyIntent(), 0), percent: 72 }
+  const seen = compactSeen(base, 1_000)
+
+  assert.equal(seen.compactAt, 1_000)
+  assert.equal(seen.compactLevel, 72)
+  assert.equal(seen.percent, undefined)
+  assert.equal(seen.isCompacting, undefined)
+  // A second sign of the same compaction is not a second one.
+  assert.equal(compactSeen(seen, 5 * 60_000), seen)
+  // A later compaction is a new one.
+  assert.equal(compactSeen({ ...seen, percent: 64 }, 11 * 60_000).compactAt, 11 * 60_000)
+
+  const { scene } = advance(emptyScene(), seen, 1_000)
+  assert.equal(scene.walkers.filter(walker => walker.kind === 'janitor').length, 1)
+  assert.equal(scene.janitor?.level, 72)
+})
+
+Deno.test('compactSeen: leaves a compaction the compact hook is handling alone', () => {
+  const compacting = compactStarted({ ...ensureMain(emptyIntent(), 0), percent: 80 }, 1_000)
+
+  assert.equal(compactSeen(compacting, 2_000), compacting)
 })
